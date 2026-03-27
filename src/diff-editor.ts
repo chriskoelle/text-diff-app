@@ -50,6 +50,7 @@ export class DiffEditor {
   private modifiedModel: monaco.editor.ITextModel;
   private sideBySide = true;
   private autoDetect = true;
+  private detectTimeout: ReturnType<typeof setTimeout> | null = null;
   private onStatsChange: (stats: DiffStats) => void;
   private onLanguageDetected: ((languageId: string) => void) | null = null;
 
@@ -84,11 +85,11 @@ export class DiffEditor {
     // Listen for content changes to update diff stats and auto-detect language
     this.originalModel.onDidChangeContent(() => {
       this.updateStats();
-      this.tryAutoDetect();
+      this.debouncedAutoDetect();
     });
     this.modifiedModel.onDidChangeContent(() => {
       this.updateStats();
-      this.tryAutoDetect();
+      this.debouncedAutoDetect();
     });
 
     // Listen for dark mode changes
@@ -142,6 +143,11 @@ export class DiffEditor {
     this.onLanguageDetected = callback;
   }
 
+  private debouncedAutoDetect(): void {
+    if (this.detectTimeout) clearTimeout(this.detectTimeout);
+    this.detectTimeout = setTimeout(() => this.tryAutoDetect(), 300);
+  }
+
   private tryAutoDetect(): void {
     if (!this.autoDetect) return;
 
@@ -175,13 +181,14 @@ export class DiffEditor {
     return this.sideBySide;
   }
 
-  isSideBySide(): boolean {
-    return this.sideBySide;
+  setOriginalValue(value: string): void {
+    this.originalModel.setValue(value);
   }
 
   clear(): void {
     this.originalModel.setValue("");
     this.modifiedModel.setValue("");
+    this.autoDetect = true;
   }
 
   getLanguages(): monaco.languages.ILanguageExtensionPoint[] {

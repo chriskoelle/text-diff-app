@@ -87,7 +87,11 @@ function init(): void {
   });
 
   // Clear button
-  clearBtn.addEventListener("click", () => diffEditor.clear());
+  clearBtn.addEventListener("click", () => {
+    diffEditor.clear();
+    languageSelect.value = "auto";
+    localStorage.setItem("textdiff-language", "auto");
+  });
 
   // Keyboard shortcuts
   document.addEventListener("keydown", (e) => {
@@ -115,12 +119,19 @@ function init(): void {
     const files = e.dataTransfer?.files;
     if (files && files.length > 0) {
       const file = files[0];
-      const detected = detectLanguageFromFilename(file.name);
-      if (detected) {
-        diffEditor.setLanguage(detected);
-        languageSelect.value = detected;
-        localStorage.setItem("textdiff-language", detected);
-      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const text = reader.result as string;
+        diffEditor.setOriginalValue(text);
+
+        const detected = detectLanguageFromFilename(file.name);
+        if (detected) {
+          diffEditor.setLanguage(detected);
+          languageSelect.value = detected;
+          localStorage.setItem("textdiff-language", detected);
+        }
+      };
+      reader.readAsText(file);
     }
   });
 }

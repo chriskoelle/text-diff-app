@@ -2,7 +2,7 @@
   "$schema": "https://raw.githubusercontent.com/nicoverbruggen/tauri-v2-schema/main/schema.json",
   "productName": "TextDiff",
   "version": "0.1.0",
-  "identifier": "com.textdiff.app",
+  "identifier": "com.textdiff.dev",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:1420",
