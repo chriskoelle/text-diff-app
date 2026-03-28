@@ -95,12 +95,6 @@ export function detectLanguageFromContent(content: string): string | null {
     return "sql";
   }
 
-  // CSS
-  if (/^(@import|@charset|@media|[a-z.*#\[][^{]*\{)/i.test(trimmed)) {
-    const lines = trimmed.split("\n").slice(0, 15);
-    if (lines.some((l) => /[{;}]/.test(l))) return "css";
-  }
-
   // Markdown — starts with # heading or has multiple markdown patterns
   if (/^#{1,6}\s/.test(firstLine)) {
     const lines = trimmed.split("\n").slice(0, 15);
@@ -180,6 +174,14 @@ export function detectLanguageFromContent(content: string): string | null {
       /^\s*(if \[|fi$|then$|else$|done$|do$|echo |export |source |\w+=["']|case .+ in)/.test(l)
     ).length;
     if (shellPatterns >= 2) return "shell";
+  }
+
+  // CSS — check after other languages to avoid false positives from braces
+  {
+    const cssPatterns = lines.filter((l) =>
+      /^\s*(@import|@charset|@media|@keyframes|@font-face|[.#][a-zA-Z][\w-]*\s*\{|[a-z-]+\s*:\s*[^;]+;)/.test(l)
+    ).length;
+    if (cssPatterns >= 2) return "css";
   }
 
   return null;
