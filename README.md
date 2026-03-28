@@ -2,14 +2,19 @@
 
 A lightweight macOS text diff app built with [Tauri v2](https://v2.tauri.app/) and [Monaco Editor](https://microsoft.github.io/monaco-editor/). Compare two blocks of text or code with git-style diff visualization, launchable from Spotlight search.
 
+![TextDiff dark mode](assets/screenshot-dark.png)
+
+![TextDiff light mode](assets/screenshot-light.png)
+
 ## Features
 
 - **Side-by-side diff** with synchronized scrolling and character-level change highlighting
 - **Read-only inline diff** view for compact review
 - **Auto language detection** from pasted content (JSON, HTML, Python, Ruby, TypeScript, etc.)
 - **Syntax highlighting** for 20+ languages via Monaco Editor
-- **Dark/light mode** follows macOS system preference
-- **Keyboard shortcuts**: Cmd+D (toggle view), Cmd+Shift+S (swap sides)
+- **Dark/light mode** with system, dark, and light options
+- **Settings popover** with ignore whitespace and word wrap toggles
+- **Keyboard shortcuts**: Cmd+D (toggle view), Cmd+Shift+S (swap), Cmd+1/2 (focus panes)
 - **Diff stats** showing additions and deletions
 
 ## Development
