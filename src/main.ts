@@ -1,5 +1,7 @@
 import { DiffEditor, DiffStats } from "./diff-editor";
 import { detectLanguageFromFilename } from "./detect-language";
+import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
+import { readTextFile } from "@tauri-apps/plugin-fs";
 
 const POPULAR_LANGUAGES = [
   "plaintext",
@@ -50,6 +52,45 @@ function init(): void {
   // Populate language selector
   populateLanguages(diffEditor, languageSelect);
 
+  // Placeholder visibility and positioning
+  const placeholderLeft = document.getElementById("placeholder-left")!;
+  const placeholderRight = document.getElementById("placeholder-right")!;
+  const positionPlaceholders = () => {
+    const origEl = diffEditor.getOriginalEditorElement();
+    const modEl = diffEditor.getModifiedEditorElement();
+    const containerRect = container.getBoundingClientRect();
+    if (origEl) {
+      const rect = origEl.getBoundingClientRect();
+      placeholderLeft.style.left = rect.left - containerRect.left + "px";
+      placeholderLeft.style.width = rect.width + "px";
+    }
+    if (modEl) {
+      const rect = modEl.getBoundingClientRect();
+      placeholderRight.style.left = rect.left - containerRect.left + "px";
+      placeholderRight.style.width = rect.width + "px";
+    }
+  };
+  const placeholderInline = document.getElementById("placeholder-inline")!;
+  const updatePlaceholders = () => {
+    const isSplit = diffEditor.isSideBySide();
+    const bothEmpty = diffEditor.isOriginalEmpty() && diffEditor.isModifiedEmpty();
+    placeholderLeft.classList.toggle("hidden", !isSplit || !diffEditor.isOriginalEmpty());
+    placeholderRight.classList.toggle("hidden", !isSplit || !diffEditor.isModifiedEmpty());
+    placeholderInline.classList.toggle("hidden", isSplit || !bothEmpty);
+    if (isSplit) positionPlaceholders();
+  };
+  diffEditor.onContent(updatePlaceholders);
+  // Reposition on window resize and split drag
+  window.addEventListener("resize", positionPlaceholders);
+  // Watch for Monaco DOM changes (split handle drag updates inline styles)
+  new MutationObserver(positionPlaceholders).observe(container, {
+    attributes: true,
+    subtree: true,
+    attributeFilter: ["style"],
+  });
+  // Initial positioning after Monaco renders
+  setTimeout(positionPlaceholders, 500);
+
   // Update dropdown when language is auto-detected
   diffEditor.onLanguageChange((languageId: string) => {
     languageSelect.value = languageId;
@@ -62,17 +103,10 @@ function init(): void {
     diffEditor.setLanguage(savedLang);
   }
 
-  // Restore saved view mode
+  // View mode elements (always start in split view)
   const viewLabel = document.getElementById("view-label")!;
   const iconSplit = document.getElementById("view-icon-split")!;
   const iconInline = document.getElementById("view-icon-inline")!;
-  const savedView = localStorage.getItem("textdiff-sidebyside");
-  if (savedView === "false") {
-    diffEditor.toggleView();
-    viewLabel.textContent = "Split";
-    iconSplit.style.display = "none";
-    iconInline.style.display = "";
-  }
 
   // Language selector
   languageSelect.addEventListener("change", () => {
@@ -92,9 +126,10 @@ function init(): void {
   toggleViewBtn.addEventListener("click", () => {
     const isSideBySide = diffEditor.toggleView();
     viewLabel.textContent = isSideBySide ? "Inline" : "Split";
-    iconSplit.style.display = isSideBySide ? "" : "none";
-    iconInline.style.display = isSideBySide ? "none" : "";
+    iconInline.style.display = isSideBySide ? "" : "none";
+    iconSplit.style.display = isSideBySide ? "none" : "";
     localStorage.setItem("textdiff-sidebyside", String(isSideBySide));
+    updatePlaceholders();
   });
 
   // Settings menu
@@ -150,6 +185,13 @@ function init(): void {
     diffEditor.clear();
     languageSelect.value = "auto";
     localStorage.setItem("textdiff-language", "auto");
+    // Reset to split view if in inline
+    if (!diffEditor.isSideBySide()) {
+      diffEditor.toggleView();
+      viewLabel.textContent = "Inline";
+      iconInline.style.display = "";
+      iconSplit.style.display = "none";
+    }
   });
 
   // Keyboard shortcuts
@@ -176,31 +218,67 @@ function init(): void {
     }
   });
 
-  // File drop support
-  container.addEventListener("dragover", (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-  });
+  // Toast notification
+  const toastEl = document.getElementById("toast")!;
+  let toastTimeout: ReturnType<typeof setTimeout> | null = null;
+  const showToast = (message: string) => {
+    if (toastTimeout) clearTimeout(toastTimeout);
+    toastEl.textContent = message;
+    toastEl.classList.remove("hidden");
+    requestAnimationFrame(() => toastEl.classList.add("visible"));
+    toastTimeout = setTimeout(() => {
+      toastEl.classList.remove("visible");
+      setTimeout(() => toastEl.classList.add("hidden"), 300);
+    }, 2000);
+  };
 
-  container.addEventListener("drop", (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    const files = e.dataTransfer?.files;
-    if (files && files.length > 0) {
-      const file = files[0];
-      const reader = new FileReader();
-      reader.onload = () => {
-        const text = reader.result as string;
-        diffEditor.setOriginalValue(text);
+  // File drop support via Tauri native drag-drop
+  const appWindow = getCurrentWebviewWindow();
+  appWindow.onDragDropEvent(async (event) => {
+    if (event.payload.type !== "drop") return;
+    if (!diffEditor.isSideBySide()) {
+      showToast("Switch to split view to drop files");
+      return;
+    }
+    const paths = event.payload.paths;
+    if (!paths || paths.length === 0) return;
 
-        const detected = detectLanguageFromFilename(file.name);
-        if (detected) {
-          diffEditor.setLanguage(detected);
-          languageSelect.value = detected;
-          localStorage.setItem("textdiff-language", detected);
+    const readFile = (path: string) => readTextFile(path);
+
+    const detectAndSetLanguage = (path: string) => {
+      const filename = path.split("/").pop() || "";
+      const detected = detectLanguageFromFilename(filename);
+      if (detected) {
+        diffEditor.setLanguage(detected);
+        languageSelect.value = detected;
+        localStorage.setItem("textdiff-language", detected);
+      }
+    };
+
+    const droppedOnRight =
+      event.payload.position &&
+      event.payload.position.x > container.offsetWidth / 2;
+
+    try {
+      if (paths.length >= 2) {
+        const [left, right] = await Promise.all([
+          readFile(paths[0]),
+          readFile(paths[1]),
+        ]);
+        diffEditor.setOriginalValue(left);
+        diffEditor.setModifiedValue(right);
+        detectAndSetLanguage(paths[0]);
+      } else {
+        const text = await readFile(paths[0]);
+        if (droppedOnRight) {
+          diffEditor.setModifiedValue(text);
+        } else {
+          diffEditor.setOriginalValue(text);
         }
-      };
-      reader.readAsText(file);
+        detectAndSetLanguage(paths[0]);
+      }
+    } catch (err) {
+      console.error("Failed to read dropped file:", err);
     }
   });
 }

@@ -71,6 +71,7 @@ export class DiffEditor {
   private detectTimeout: ReturnType<typeof setTimeout> | null = null;
   private onStatsChange: (stats: DiffStats) => void;
   private onLanguageDetected: ((languageId: string) => void) | null = null;
+  private onContentChange: (() => void) | null = null;
 
   constructor(
     container: HTMLElement,
@@ -123,10 +124,12 @@ export class DiffEditor {
     this.originalModel.onDidChangeContent(() => {
       this.updateStats();
       this.debouncedAutoDetect();
+      this.onContentChange?.();
     });
     this.modifiedModel.onDidChangeContent(() => {
       this.updateStats();
       this.debouncedAutoDetect();
+      this.onContentChange?.();
     });
 
     // Listen for system dark mode changes
@@ -186,6 +189,18 @@ export class DiffEditor {
     this.onLanguageDetected = callback;
   }
 
+  onContent(callback: () => void): void {
+    this.onContentChange = callback;
+  }
+
+  getOriginalEditorElement(): HTMLElement | null {
+    return this.editor.getOriginalEditor().getDomNode();
+  }
+
+  getModifiedEditorElement(): HTMLElement | null {
+    return this.editor.getModifiedEditor().getDomNode();
+  }
+
   private debouncedAutoDetect(): void {
     if (this.detectTimeout) clearTimeout(this.detectTimeout);
     this.detectTimeout = setTimeout(() => this.tryAutoDetect(), 300);
@@ -221,6 +236,10 @@ export class DiffEditor {
     this.editor.getModifiedEditor().updateOptions({
       readOnly: !this.sideBySide,
     });
+    return this.sideBySide;
+  }
+
+  isSideBySide(): boolean {
     return this.sideBySide;
   }
 
@@ -265,6 +284,18 @@ export class DiffEditor {
 
   setOriginalValue(value: string): void {
     this.originalModel.setValue(value);
+  }
+
+  setModifiedValue(value: string): void {
+    this.modifiedModel.setValue(value);
+  }
+
+  isOriginalEmpty(): boolean {
+    return this.originalModel.getValue() === "";
+  }
+
+  isModifiedEmpty(): boolean {
+    return this.modifiedModel.getValue() === "";
   }
 
   clear(): void {
