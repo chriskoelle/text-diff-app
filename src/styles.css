@@ -204,13 +204,17 @@ html, body {
 }
 
 #placeholder-left {
-  left: 0;
-  width: 50%;
+  position-anchor: --editor-left;
+  left: anchor(left);
+  right: anchor(right);
+  width: auto;
 }
 
 #placeholder-right {
-  left: 50%;
-  width: 50%;
+  position-anchor: --editor-right;
+  left: anchor(left);
+  right: anchor(right);
+  width: auto;
 }
 
 #placeholder-inline {

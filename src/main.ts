@@ -50,44 +50,29 @@ function init(): void {
   // Populate language selector
   populateLanguages(diffEditor, languageSelect);
 
-  // Placeholder visibility and positioning
+  // Placeholder visibility and anchor positioning
   const placeholderLeft = document.getElementById("placeholder-left")!;
   const placeholderRight = document.getElementById("placeholder-right")!;
-  const positionPlaceholders = () => {
+  const placeholderInline = document.getElementById("placeholder-inline")!;
+
+  // Set anchor names on Monaco's editor DOM nodes for CSS anchor positioning
+  const setupAnchors = () => {
     const origEl = diffEditor.getOriginalEditorElement();
     const modEl = diffEditor.getModifiedEditorElement();
-    const containerRect = container.getBoundingClientRect();
-    if (origEl) {
-      const rect = origEl.getBoundingClientRect();
-      placeholderLeft.style.left = rect.left - containerRect.left + "px";
-      placeholderLeft.style.width = rect.width + "px";
-    }
-    if (modEl) {
-      const rect = modEl.getBoundingClientRect();
-      placeholderRight.style.left = rect.left - containerRect.left + "px";
-      placeholderRight.style.width = rect.width + "px";
-    }
+    if (origEl) origEl.style.setProperty("anchor-name", "--editor-left");
+    if (modEl) modEl.style.setProperty("anchor-name", "--editor-right");
   };
-  const placeholderInline = document.getElementById("placeholder-inline")!;
+  // Monaco needs a moment to create the DOM nodes
+  setTimeout(setupAnchors, 100);
+
   const updatePlaceholders = () => {
     const isSplit = diffEditor.isSideBySide();
     const bothEmpty = diffEditor.isOriginalEmpty() && diffEditor.isModifiedEmpty();
     placeholderLeft.classList.toggle("hidden", !isSplit || !diffEditor.isOriginalEmpty());
     placeholderRight.classList.toggle("hidden", !isSplit || !diffEditor.isModifiedEmpty());
     placeholderInline.classList.toggle("hidden", isSplit || !bothEmpty);
-    if (isSplit) positionPlaceholders();
   };
   diffEditor.onContent(updatePlaceholders);
-  // Reposition on window resize and split drag
-  window.addEventListener("resize", positionPlaceholders);
-  // Watch for Monaco DOM changes (split handle drag updates inline styles)
-  new MutationObserver(positionPlaceholders).observe(container, {
-    attributes: true,
-    subtree: true,
-    attributeFilter: ["style"],
-  });
-  // Initial positioning after Monaco renders
-  setTimeout(positionPlaceholders, 500);
 
   // Update dropdown when language is auto-detected
   diffEditor.onLanguageChange((languageId: string) => {
