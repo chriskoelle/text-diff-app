@@ -96,12 +96,7 @@ function init(): void {
     languageSelect.value = languageId;
   });
 
-  // Restore saved language preference (default to auto-detect)
-  const savedLang = localStorage.getItem("textdiff-language");
-  if (savedLang && savedLang !== "auto" && savedLang !== "plaintext") {
-    languageSelect.value = savedLang;
-    diffEditor.setLanguage(savedLang);
-  }
+  // Always start with auto-detect enabled
 
   // View mode elements (always start in split view)
   const viewLabel = document.getElementById("view-label")!;

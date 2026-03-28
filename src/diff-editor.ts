@@ -81,6 +81,22 @@ export class DiffEditor {
 
     const isDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
 
+    // Disable all language diagnostics/validation
+    /* eslint-disable @typescript-eslint/no-explicit-any */
+    const langs = monaco.languages as any;
+    langs.typescript?.javascriptDefaults?.setDiagnosticsOptions({
+      noSemanticValidation: true,
+      noSyntaxValidation: true,
+    });
+    langs.typescript?.typescriptDefaults?.setDiagnosticsOptions({
+      noSemanticValidation: true,
+      noSyntaxValidation: true,
+    });
+    langs.json?.jsonDefaults?.setDiagnosticsOptions({ validate: false });
+    langs.css?.cssDefaults?.setOptions({ validate: false });
+    langs.css?.lessDefaults?.setOptions({ validate: false });
+    langs.css?.scssDefaults?.setOptions({ validate: false });
+
     this.originalModel = monaco.editor.createModel("", "plaintext");
     this.modifiedModel = monaco.editor.createModel("", "plaintext");
 
@@ -105,6 +121,12 @@ export class DiffEditor {
       overviewRulerLanes: 3,
       renderGutterMenu: false,
       enableSplitViewResizing: true,
+      hover: { enabled: false },
+      quickSuggestions: false,
+      suggestOnTriggerCharacters: false,
+      parameterHints: { enabled: false },
+      codeLens: false,
+      lightbulb: { enabled: monaco.editor.ShowLightbulbIconMode.Off },
       scrollbar: {
         vertical: "auto",
         horizontal: "auto",
@@ -302,6 +324,8 @@ export class DiffEditor {
     this.originalModel.setValue("");
     this.modifiedModel.setValue("");
     this.autoDetect = true;
+    monaco.editor.setModelLanguage(this.originalModel, "plaintext");
+    monaco.editor.setModelLanguage(this.modifiedModel, "plaintext");
   }
 
   getLanguages(): monaco.languages.ILanguageExtensionPoint[] {
