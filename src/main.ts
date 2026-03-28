@@ -94,8 +94,6 @@ function init(): void {
     languageSelect.value = languageId;
   });
 
-  // Always start with auto-detect enabled
-
   // View mode elements (always start in split view)
   const viewLabel = document.getElementById("view-label")!;
   const iconSplit = document.getElementById("view-icon-split")!;
@@ -230,8 +228,6 @@ function init(): void {
     const paths = event.payload.paths;
     if (!paths || paths.length === 0) return;
 
-    const readFile = (path: string) => readTextFile(path);
-
     const detectAndSetLanguage = (path: string) => {
       const filename = path.split("/").pop() || "";
       const detected = detectLanguageFromFilename(filename);
@@ -249,14 +245,14 @@ function init(): void {
     try {
       if (paths.length >= 2) {
         const [left, right] = await Promise.all([
-          readFile(paths[0]),
-          readFile(paths[1]),
+          readTextFile(paths[0]),
+          readTextFile(paths[1]),
         ]);
         diffEditor.setOriginalValue(left);
         diffEditor.setModifiedValue(right);
         detectAndSetLanguage(paths[0]);
       } else {
-        const text = await readFile(paths[0]);
+        const text = await readTextFile(paths[0]);
         if (droppedOnRight) {
           diffEditor.setModifiedValue(text);
         } else {

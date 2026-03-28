@@ -82,8 +82,7 @@ export class DiffEditor {
     const isDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
 
     // Disable all language diagnostics/validation
-    /* eslint-disable @typescript-eslint/no-explicit-any */
-    const langs = monaco.languages as any;
+    const langs = monaco.languages as Record<string, any>;
     langs.typescript?.javascriptDefaults?.setDiagnosticsOptions({
       noSemanticValidation: true,
       noSyntaxValidation: true,

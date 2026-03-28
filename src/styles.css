@@ -304,3 +304,9 @@ body[data-theme="light"] #diff-stats .additions {
 body[data-theme="light"] #diff-stats .deletions {
   color: #cb2431;
 }
+
+body[data-theme="light"] #toast {
+  background: #ffffff;
+  color: #333333;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}

@@ -14,7 +14,8 @@ A lightweight macOS text diff app built with [Tauri v2](https://v2.tauri.app/) a
 - **Syntax highlighting** for 20+ languages via Monaco Editor
 - **Dark/light mode** with system, dark, and light options
 - **Settings popover** with ignore whitespace and word wrap toggles
-- **Keyboard shortcuts**: Cmd+D (toggle view), Cmd+Shift+S (swap), Cmd+1/2 (focus panes)
+- **File drag-and-drop** — drop files onto either pane, or drop two files at once
+- **Keyboard shortcuts**: Cmd+D (toggle view), Cmd+Shift+S (swap), Cmd+1/2 (focus panes), Escape (exit editor)
 - **Diff stats** showing additions and deletions
 
 ## Development
