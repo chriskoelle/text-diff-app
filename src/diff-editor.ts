@@ -7,33 +7,48 @@ self.MonacoEnvironment = {
     switch (label) {
       case "json":
         return new Worker(
-          new URL("monaco-editor/esm/vs/language/json/json.worker.js", import.meta.url),
-          { type: "module" }
+          new URL(
+            "monaco-editor/esm/vs/language/json/json.worker.js",
+            import.meta.url,
+          ),
+          { type: "module" },
         );
       case "css":
       case "scss":
       case "less":
         return new Worker(
-          new URL("monaco-editor/esm/vs/language/css/css.worker.js", import.meta.url),
-          { type: "module" }
+          new URL(
+            "monaco-editor/esm/vs/language/css/css.worker.js",
+            import.meta.url,
+          ),
+          { type: "module" },
         );
       case "html":
       case "handlebars":
       case "razor":
         return new Worker(
-          new URL("monaco-editor/esm/vs/language/html/html.worker.js", import.meta.url),
-          { type: "module" }
+          new URL(
+            "monaco-editor/esm/vs/language/html/html.worker.js",
+            import.meta.url,
+          ),
+          { type: "module" },
         );
       case "typescript":
       case "javascript":
         return new Worker(
-          new URL("monaco-editor/esm/vs/language/typescript/ts.worker.js", import.meta.url),
-          { type: "module" }
+          new URL(
+            "monaco-editor/esm/vs/language/typescript/ts.worker.js",
+            import.meta.url,
+          ),
+          { type: "module" },
         );
       default:
         return new Worker(
-          new URL("monaco-editor/esm/vs/editor/editor.worker.js", import.meta.url),
-          { type: "module" }
+          new URL(
+            "monaco-editor/esm/vs/editor/editor.worker.js",
+            import.meta.url,
+          ),
+          { type: "module" },
         );
     }
   },
@@ -57,7 +72,10 @@ export class DiffEditor {
   private onStatsChange: (stats: DiffStats) => void;
   private onLanguageDetected: ((languageId: string) => void) | null = null;
 
-  constructor(container: HTMLElement, onStatsChange: (stats: DiffStats) => void) {
+  constructor(
+    container: HTMLElement,
+    onStatsChange: (stats: DiffStats) => void,
+  ) {
     this.onStatsChange = onStatsChange;
 
     const isDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
@@ -69,7 +87,7 @@ export class DiffEditor {
       automaticLayout: true,
       renderSideBySide: true,
       originalEditable: true,
-      minimap: { enabled: false },
+      minimap: { enabled: true },
       lineNumbers: "on",
       scrollBeyondLastLine: false,
       wordWrap: "off",
@@ -78,7 +96,11 @@ export class DiffEditor {
       padding: { top: 10 },
       renderOverviewRuler: true,
       renderMarginRevertIcon: false,
-      renderLineHighlightOnlyWhenFocus: true,
+      renderIndicators: false,
+      colorDecorators: true,
+      renderLineHighlight: "none",
+      glyphMargin: false,
+      lineNumbersMinChars: 3,
       overviewRulerLanes: 3,
       renderGutterMenu: false,
       enableSplitViewResizing: true,
@@ -108,11 +130,13 @@ export class DiffEditor {
     });
 
     // Listen for system dark mode changes
-    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
-      if (this.themeMode === "system") {
-        this.applyTheme();
-      }
-    });
+    window
+      .matchMedia("(prefers-color-scheme: dark)")
+      .addEventListener("change", () => {
+        if (this.themeMode === "system") {
+          this.applyTheme();
+        }
+      });
   }
 
   private updateStats(): void {
@@ -129,10 +153,12 @@ export class DiffEditor {
 
       for (const change of changes) {
         if (change.originalEndLineNumber >= change.originalStartLineNumber) {
-          deletions += change.originalEndLineNumber - change.originalStartLineNumber + 1;
+          deletions +=
+            change.originalEndLineNumber - change.originalStartLineNumber + 1;
         }
         if (change.modifiedEndLineNumber >= change.modifiedStartLineNumber) {
-          additions += change.modifiedEndLineNumber - change.modifiedStartLineNumber + 1;
+          additions +=
+            change.modifiedEndLineNumber - change.modifiedStartLineNumber + 1;
         }
       }
 
