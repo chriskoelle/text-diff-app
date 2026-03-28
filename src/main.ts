@@ -105,6 +105,16 @@ function init(): void {
       e.preventDefault();
       swapBtn.click();
     }
+    // Cmd+1 : Focus left (original) editor
+    if (e.metaKey && e.key === "1") {
+      e.preventDefault();
+      diffEditor.focusOriginal();
+    }
+    // Cmd+2 : Focus right (modified) editor
+    if (e.metaKey && e.key === "2") {
+      e.preventDefault();
+      diffEditor.focusModified();
+    }
   });
 
   // File drop support

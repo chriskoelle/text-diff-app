@@ -181,6 +181,14 @@ export class DiffEditor {
     return this.sideBySide;
   }
 
+  focusOriginal(): void {
+    this.editor.getOriginalEditor().focus();
+  }
+
+  focusModified(): void {
+    this.editor.getModifiedEditor().focus();
+  }
+
   setOriginalValue(value: string): void {
     this.originalModel.setValue(value);
   }
