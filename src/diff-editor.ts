@@ -49,7 +49,10 @@ export class DiffEditor {
   private originalModel: monaco.editor.ITextModel;
   private modifiedModel: monaco.editor.ITextModel;
   private sideBySide = true;
+  private ignoreWhitespace = false;
+  private wordWrap = false;
   private autoDetect = true;
+  private themeMode: "system" | "dark" | "light" = "system";
   private detectTimeout: ReturnType<typeof setTimeout> | null = null;
   private onStatsChange: (stats: DiffStats) => void;
   private onLanguageDetected: ((languageId: string) => void) | null = null;
@@ -65,7 +68,6 @@ export class DiffEditor {
     this.editor = monaco.editor.createDiffEditor(container, {
       automaticLayout: true,
       renderSideBySide: true,
-      enableSplitViewResizing: true,
       originalEditable: true,
       minimap: { enabled: false },
       lineNumbers: "on",
@@ -73,7 +75,20 @@ export class DiffEditor {
       wordWrap: "off",
       theme: isDark ? "vs-dark" : "vs",
       fontSize: 13,
+      padding: { top: 10 },
       renderOverviewRuler: true,
+      renderMarginRevertIcon: false,
+      renderLineHighlightOnlyWhenFocus: true,
+      overviewRulerLanes: 3,
+      renderGutterMenu: false,
+      enableSplitViewResizing: true,
+      scrollbar: {
+        vertical: "auto",
+        horizontal: "auto",
+        verticalScrollbarSize: 10,
+        horizontalScrollbarSize: 10,
+        useShadows: false,
+      },
       diffWordWrap: "off",
     });
 
@@ -92,9 +107,11 @@ export class DiffEditor {
       this.debouncedAutoDetect();
     });
 
-    // Listen for dark mode changes
-    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (e) => {
-      monaco.editor.setTheme(e.matches ? "vs-dark" : "vs");
+    // Listen for system dark mode changes
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+      if (this.themeMode === "system") {
+        this.applyTheme();
+      }
     });
   }
 
@@ -179,6 +196,37 @@ export class DiffEditor {
       readOnly: !this.sideBySide,
     });
     return this.sideBySide;
+  }
+
+  toggleIgnoreWhitespace(): boolean {
+    this.ignoreWhitespace = !this.ignoreWhitespace;
+    this.editor.updateOptions({ ignoreTrimWhitespace: this.ignoreWhitespace });
+    return this.ignoreWhitespace;
+  }
+
+  toggleWordWrap(): boolean {
+    this.wordWrap = !this.wordWrap;
+    const wrapValue = this.wordWrap ? "on" : "off";
+    this.editor.updateOptions({ diffWordWrap: wrapValue });
+    this.editor.getOriginalEditor().updateOptions({ wordWrap: wrapValue });
+    this.editor.getModifiedEditor().updateOptions({ wordWrap: wrapValue });
+    return this.wordWrap;
+  }
+
+  setTheme(mode: "system" | "dark" | "light"): void {
+    this.themeMode = mode;
+    this.applyTheme();
+  }
+
+  private applyTheme(): void {
+    let isDark: boolean;
+    if (this.themeMode === "system") {
+      isDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    } else {
+      isDark = this.themeMode === "dark";
+    }
+    monaco.editor.setTheme(isDark ? "vs-dark" : "vs");
+    document.body.setAttribute("data-theme", isDark ? "dark" : "light");
   }
 
   focusOriginal(): void {

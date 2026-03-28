@@ -30,6 +30,10 @@ function init(): void {
   const swapBtn = document.getElementById("swap-btn")!;
   const toggleViewBtn = document.getElementById("toggle-view-btn")!;
   const clearBtn = document.getElementById("clear-btn")!;
+  const settingsBtn = document.getElementById("settings-btn")!;
+  const settingsMenu = document.getElementById("settings-menu")!;
+  const ignoreWhitespaceCheckbox = document.getElementById("ignore-whitespace") as HTMLInputElement;
+  const wordWrapCheckbox = document.getElementById("word-wrap") as HTMLInputElement;
   const diffStatsEl = document.getElementById("diff-stats")!;
 
   // Initialize diff editor
@@ -59,10 +63,15 @@ function init(): void {
   }
 
   // Restore saved view mode
+  const viewLabel = document.getElementById("view-label")!;
+  const iconSplit = document.getElementById("view-icon-split")!;
+  const iconInline = document.getElementById("view-icon-inline")!;
   const savedView = localStorage.getItem("textdiff-sidebyside");
   if (savedView === "false") {
     diffEditor.toggleView();
-    toggleViewBtn.textContent = "Side by Side";
+    viewLabel.textContent = "Split";
+    iconSplit.style.display = "none";
+    iconInline.style.display = "";
   }
 
   // Language selector
@@ -82,8 +91,58 @@ function init(): void {
   // Toggle view button
   toggleViewBtn.addEventListener("click", () => {
     const isSideBySide = diffEditor.toggleView();
-    toggleViewBtn.textContent = isSideBySide ? "Inline" : "Side by Side";
+    viewLabel.textContent = isSideBySide ? "Inline" : "Split";
+    iconSplit.style.display = isSideBySide ? "" : "none";
+    iconInline.style.display = isSideBySide ? "none" : "";
     localStorage.setItem("textdiff-sidebyside", String(isSideBySide));
+  });
+
+  // Settings menu
+  settingsBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    settingsMenu.classList.toggle("hidden");
+  });
+  document.addEventListener("click", (e) => {
+    if (!settingsMenu.contains(e.target as Node) && e.target !== settingsBtn) {
+      settingsMenu.classList.add("hidden");
+    }
+  });
+
+  // Ignore whitespace
+  const savedWhitespace = localStorage.getItem("textdiff-ignorewhitespace");
+  if (savedWhitespace === "true") {
+    ignoreWhitespaceCheckbox.checked = true;
+    diffEditor.toggleIgnoreWhitespace();
+  }
+  ignoreWhitespaceCheckbox.addEventListener("change", () => {
+    diffEditor.toggleIgnoreWhitespace();
+    localStorage.setItem("textdiff-ignorewhitespace", String(ignoreWhitespaceCheckbox.checked));
+  });
+
+  // Word wrap
+  const savedWrap = localStorage.getItem("textdiff-wordwrap");
+  if (savedWrap === "true") {
+    wordWrapCheckbox.checked = true;
+    diffEditor.toggleWordWrap();
+  }
+  wordWrapCheckbox.addEventListener("change", () => {
+    diffEditor.toggleWordWrap();
+    localStorage.setItem("textdiff-wordwrap", String(wordWrapCheckbox.checked));
+  });
+
+  // Theme selector
+  const themeSelect = document.getElementById("theme-select") as HTMLSelectElement;
+  const savedTheme = localStorage.getItem("textdiff-theme") as "system" | "dark" | "light" | null;
+  if (savedTheme) {
+    themeSelect.value = savedTheme;
+    diffEditor.setTheme(savedTheme);
+  } else {
+    diffEditor.setTheme("system");
+  }
+  themeSelect.addEventListener("change", () => {
+    const theme = themeSelect.value as "system" | "dark" | "light";
+    diffEditor.setTheme(theme);
+    localStorage.setItem("textdiff-theme", theme);
   });
 
   // Clear button

@@ -39,7 +39,8 @@ html, body {
 #toolbar select,
 #toolbar button {
   font-size: 12px;
-  padding: 4px 10px;
+  height: 26px;
+  padding: 0 10px;
   border-radius: 4px;
   border: 1px solid #3c3c3c;
   background: #3c3c3c;
@@ -47,6 +48,16 @@ html, body {
   cursor: pointer;
   outline: none;
   transition: background 0.15s;
+}
+
+#toolbar button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+#toolbar button svg {
+  flex-shrink: 0;
 }
 
 #toolbar select:hover,
@@ -61,6 +72,77 @@ html, body {
 
 #toolbar button:active {
   background: #007acc;
+}
+
+#settings-wrapper {
+  position: relative;
+}
+
+#settings-btn {
+  display: flex;
+  align-items: center;
+  padding: 0 6px;
+}
+
+#settings-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: 6px;
+  background: #2d2d2d;
+  border: 1px solid #3c3c3c;
+  border-radius: 6px;
+  padding: 6px 0;
+  min-width: 180px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  z-index: 100;
+}
+
+#settings-menu.hidden {
+  display: none;
+}
+
+#settings-menu label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  font-size: 12px;
+  cursor: pointer;
+  user-select: none;
+}
+
+#settings-menu label:hover {
+  background: #3c3c3c;
+}
+
+#settings-menu input[type="checkbox"] {
+  accent-color: #007acc;
+}
+
+#settings-menu .settings-divider {
+  height: 1px;
+  background: #3c3c3c;
+  margin: 8px 0 2px;
+}
+
+#settings-menu .settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 12px;
+  font-size: 12px;
+}
+
+#settings-menu .theme-select {
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  border: 1px solid #3c3c3c;
+  background: #3c3c3c;
+  color: #cccccc;
+  cursor: pointer;
+  outline: none;
 }
 
 #diff-stats {
@@ -82,43 +164,61 @@ html, body {
 }
 
 /* Light theme overrides */
-@media (prefers-color-scheme: light) {
-  body {
-    background: #ffffff;
-    color: #333333;
-  }
+body[data-theme="light"] {
+  background: #ffffff;
+  color: #333333;
+}
 
-  #toolbar {
-    background: #f3f3f3;
-    border-bottom-color: #e0e0e0;
-  }
+body[data-theme="light"] #toolbar {
+  background: #f3f3f3;
+  border-bottom-color: #e0e0e0;
+}
 
-  #toolbar select,
-  #toolbar button {
-    background: #e0e0e0;
-    border-color: #cccccc;
-    color: #333333;
-  }
+body[data-theme="light"] #toolbar select,
+body[data-theme="light"] #toolbar button {
+  background: #e0e0e0;
+  border-color: #cccccc;
+  color: #333333;
+}
 
-  #toolbar select:hover,
-  #toolbar button:hover {
-    background: #d0d0d0;
-  }
+body[data-theme="light"] #toolbar select:hover,
+body[data-theme="light"] #toolbar button:hover {
+  background: #d0d0d0;
+}
 
-  #toolbar button:active {
-    background: #007acc;
-    color: #ffffff;
-  }
+body[data-theme="light"] #toolbar button:active {
+  background: #007acc;
+  color: #ffffff;
+}
 
-  #diff-stats {
-    color: #666;
-  }
+body[data-theme="light"] #settings-menu {
+  background: #ffffff;
+  border-color: #e0e0e0;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
 
-  #diff-stats .additions {
-    color: #22863a;
-  }
+body[data-theme="light"] #settings-menu label:hover {
+  background: #f0f0f0;
+}
 
-  #diff-stats .deletions {
-    color: #cb2431;
-  }
+body[data-theme="light"] #settings-menu .settings-divider {
+  background: #e0e0e0;
+}
+
+body[data-theme="light"] #settings-menu .theme-select {
+  background: #e0e0e0;
+  border-color: #cccccc;
+  color: #333333;
+}
+
+body[data-theme="light"] #diff-stats {
+  color: #666;
+}
+
+body[data-theme="light"] #diff-stats .additions {
+  color: #22863a;
+}
+
+body[data-theme="light"] #diff-stats .deletions {
+  color: #cb2431;
 }
