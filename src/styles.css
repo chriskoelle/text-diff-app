@@ -65,9 +65,26 @@ html, body {
   background: #505050;
 }
 
-#toolbar select:focus,
-#toolbar button:focus {
+#toolbar select:focus-visible,
+#toolbar button:focus-visible {
   border-color: #007acc;
+  outline: 2px solid #007acc;
+  outline-offset: 1px;
+}
+
+#settings-menu label:focus-visible {
+  outline: 2px solid #007acc;
+  outline-offset: -2px;
+}
+
+#settings-menu .theme-select:focus-visible {
+  outline: 2px solid #007acc;
+  outline-offset: 1px;
+}
+
+#settings-menu input[type="checkbox"]:focus-visible {
+  outline: 2px solid #007acc;
+  outline-offset: 2px;
 }
 
 #toolbar button:active {
@@ -82,24 +99,21 @@ html, body {
   display: flex;
   align-items: center;
   padding: 0 6px;
+  anchor-name: --settings-btn;
 }
 
 #settings-menu {
-  position: absolute;
-  top: 100%;
-  right: 0;
-  margin-top: 6px;
+  position-anchor: --settings-btn;
+  top: anchor(bottom);
+  left: anchor(right);
+  transform: translate(-100%, 6px);
+  color: #cccccc;
   background: #2d2d2d;
   border: 1px solid #3c3c3c;
   border-radius: 6px;
   padding: 6px 0;
   min-width: 180px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
-  z-index: 100;
-}
-
-#settings-menu.hidden {
-  display: none;
 }
 
 #settings-menu label {
@@ -261,6 +275,7 @@ body[data-theme="light"] #toolbar button:active {
 body[data-theme="light"] #settings-menu {
   background: #ffffff;
   border-color: #e0e0e0;
+  color: #333333;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 

@@ -32,8 +32,6 @@ function init(): void {
   const swapBtn = document.getElementById("swap-btn")!;
   const toggleViewBtn = document.getElementById("toggle-view-btn")!;
   const clearBtn = document.getElementById("clear-btn")!;
-  const settingsBtn = document.getElementById("settings-btn")!;
-  const settingsMenu = document.getElementById("settings-menu")!;
   const ignoreWhitespaceCheckbox = document.getElementById("ignore-whitespace") as HTMLInputElement;
   const wordWrapCheckbox = document.getElementById("word-wrap") as HTMLInputElement;
   const diffStatsEl = document.getElementById("diff-stats")!;
@@ -127,17 +125,6 @@ function init(): void {
     updatePlaceholders();
   });
 
-  // Settings menu
-  settingsBtn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    settingsMenu.classList.toggle("hidden");
-  });
-  document.addEventListener("click", (e) => {
-    if (!settingsMenu.contains(e.target as Node) && e.target !== settingsBtn) {
-      settingsMenu.classList.add("hidden");
-    }
-  });
-
   // Ignore whitespace
   const savedWhitespace = localStorage.getItem("textdiff-ignorewhitespace");
   if (savedWhitespace === "true") {
@@ -210,6 +197,11 @@ function init(): void {
     if (e.metaKey && e.key === "2") {
       e.preventDefault();
       diffEditor.focusModified();
+    }
+    // Escape : Focus toolbar when in editor
+    if (e.key === "Escape" && document.activeElement?.closest("#editor-container")) {
+      e.preventDefault();
+      languageSelect.focus();
     }
   });
 
