@@ -67,10 +67,10 @@ function init(): void {
 
   const updatePlaceholders = () => {
     const isSplit = diffEditor.isSideBySide();
-    const bothEmpty = diffEditor.isOriginalEmpty() && diffEditor.isModifiedEmpty();
     placeholderLeft.classList.toggle("hidden", !isSplit || !diffEditor.isOriginalEmpty());
     placeholderRight.classList.toggle("hidden", !isSplit || !diffEditor.isModifiedEmpty());
-    placeholderInline.classList.toggle("hidden", isSplit || !bothEmpty);
+    placeholderInline.classList.toggle("hidden",
+      isSplit || !diffEditor.isOriginalEmpty() || !diffEditor.isModifiedEmpty());
   };
   diffEditor.onContent(updatePlaceholders);
 
