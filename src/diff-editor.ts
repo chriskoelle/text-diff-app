@@ -1,55 +1,31 @@
 import * as monaco from "monaco-editor";
 import { detectLanguageFromContent } from "./detect-language";
 
+import EditorWorker from "monaco-editor/editor/editor.worker?worker";
+import JsonWorker from "monaco-editor/language/json/json.worker?worker";
+import CssWorker from "monaco-editor/language/css/css.worker?worker";
+import HtmlWorker from "monaco-editor/language/html/html.worker?worker";
+import TsWorker from "monaco-editor/language/typescript/ts.worker?worker";
+
 // Set up Monaco workers
 self.MonacoEnvironment = {
   getWorker(_workerId: string, label: string) {
     switch (label) {
       case "json":
-        return new Worker(
-          new URL(
-            "monaco-editor/esm/vs/language/json/json.worker.js",
-            import.meta.url,
-          ),
-          { type: "module" },
-        );
+        return new JsonWorker();
       case "css":
       case "scss":
       case "less":
-        return new Worker(
-          new URL(
-            "monaco-editor/esm/vs/language/css/css.worker.js",
-            import.meta.url,
-          ),
-          { type: "module" },
-        );
+        return new CssWorker();
       case "html":
       case "handlebars":
       case "razor":
-        return new Worker(
-          new URL(
-            "monaco-editor/esm/vs/language/html/html.worker.js",
-            import.meta.url,
-          ),
-          { type: "module" },
-        );
+        return new HtmlWorker();
       case "typescript":
       case "javascript":
-        return new Worker(
-          new URL(
-            "monaco-editor/esm/vs/language/typescript/ts.worker.js",
-            import.meta.url,
-          ),
-          { type: "module" },
-        );
+        return new TsWorker();
       default:
-        return new Worker(
-          new URL(
-            "monaco-editor/esm/vs/editor/editor.worker.js",
-            import.meta.url,
-          ),
-          { type: "module" },
-        );
+        return new EditorWorker();
     }
   },
 };
@@ -120,7 +96,7 @@ export class DiffEditor {
       overviewRulerLanes: 3,
       renderGutterMenu: false,
       enableSplitViewResizing: true,
-      hover: { enabled: false },
+      hover: { enabled: "off" },
       quickSuggestions: false,
       suggestOnTriggerCharacters: false,
       parameterHints: { enabled: false },
