@@ -2,7 +2,8 @@
 name = "text-diff-app"
 version = "0.1.0"
 description = "A text diff comparison tool"
-authors = ["you"]
+authors = ["Chris Koelle"]
+license = "MIT"
 edition = "2021"
 
 [lib]
